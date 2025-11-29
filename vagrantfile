@@ -1,0 +1,37 @@
+# File: Vagrantfile
+Vagrant.configure("2") do |config|
+  
+  # Master Node
+  config.vm.define "k8s-master" do |master|
+    master.vm.box = "ubuntu/jammy64"
+    master.vm.hostname = "k8s-master"
+    master.vm.network "private_network", ip: "192.168.56.10"
+    
+    master.vm.provider "virtualbox" do |vb|
+      vb.name = "k8s-master"
+      vb.memory = "4096"
+      vb.cpus = 2
+    end
+    
+    # Provision with bootstrap script
+    master.vm.provision "shell", path: "bootstrap.sh"
+  end
+
+  # Worker Nodes
+  (1..2).each do |i|
+    config.vm.define "k8s-worker-#{i}" do |worker|
+      worker.vm.box = "ubuntu/jammy64"
+      worker.vm.hostname = "k8s-worker-#{i}"
+      worker.vm.network "private_network", ip: "192.168.56.#{10+i}"
+      
+      worker.vm.provider "virtualbox" do |vb|
+        vb.name = "k8s-worker-#{i}"
+        vb.memory = "4096"
+        vb.cpus = 2
+      end
+      
+      # Provision with bootstrap script
+      worker.vm.provision "shell", path: "bootstrap.sh"
+    end
+  end
+end
